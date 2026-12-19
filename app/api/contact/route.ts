@@ -6,6 +6,7 @@ import { prisma } from '@/lib/db';
 import { newInquiryReference } from '@/lib/inquiries';
 import { BUDGET_KEYS, budgetLabel } from '@/lib/inquiry';
 import { greetingName, ipLimited, mayEmailVisitor, siteFlooded } from '@/lib/formGuard';
+import { normalizePhone } from '@/lib/phone'
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
           channel: PAGES.includes(page) ? page : null,
           name: String(name).trim().slice(0, 120),
           email: String(email).trim().slice(0, 200),
-          whatsapp: phone ? String(phone).trim().slice(0, 40) : null,
+          whatsapp: phone ? normalizePhone(String(phone).slice(0, 40)) || null : null,
           locale: locale === 'es' ? 'es' : 'en',
           checkIn: checkIn ? new Date(checkIn) : null,
           checkOut: checkOut ? new Date(checkOut) : null,

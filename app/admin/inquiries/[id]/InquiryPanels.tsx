@@ -7,6 +7,7 @@ import type { InquiryStatus } from '@prisma/client'
 import type { PropertyOption } from '@/lib/portal/properties'
 import { tFor } from '@/lib/i18n'
 import { whatsappLink } from '@/lib/inquiry'
+import { normalizePhone } from '@/lib/phone'
 import { PropertyMultiPicker } from '../PropertyMultiPicker'
 import { INQUIRY_STATUSES, inquiryStatusLabel } from '../labels'
 
@@ -333,7 +334,7 @@ export function CollectionPanel({
           </a>
           {guestWhatsapp && (
             <a
-              href={whatsappLink(waText, guestWhatsapp)}
+              href={whatsappLink(waText, normalizePhone(guestWhatsapp))}
               target="_blank"
               rel="noopener noreferrer"
               className={`${secondaryButton} inline-flex items-center gap-1.5`}

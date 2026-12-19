@@ -46,6 +46,7 @@ import type { PlateLineItem } from '@/lib/portal/presetPlates'
 import { toLocale, tFor } from '@/lib/i18n'
 import { requireStaffOrAbove } from '@/lib/auth/requireRole'
 import { canSeeFinancials } from '@/lib/auth/permissions'
+import { formatPhone } from '@/lib/phone'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -408,7 +409,7 @@ export default async function BookingDetailPage({ params }: PageProps) {
             />
             <Pair label={t('Email', 'Correo electrónico')} value={booking.primaryGuest.email ?? '—'} />
             {booking.primaryGuest.phone && (
-              <Pair label={t('Phone', 'Teléfono')} value={booking.primaryGuest.phone} />
+              <Pair label={t('Phone', 'Teléfono')} value={formatPhone(booking.primaryGuest.phone)} />
             )}
             {booking.primaryGuest.nationality && (
               <Pair label={t('Nationality', 'Nacionalidad')} value={booking.primaryGuest.nationality} />
@@ -1055,10 +1056,10 @@ export default async function BookingDetailPage({ params }: PageProps) {
                 <Pair label={t('Host', 'Anfitrión')} value={property.contactInfo.hostName} />
               )}
               {property.contactInfo?.phone && (
-                <Pair label={t('Phone', 'Teléfono')} value={property.contactInfo.phone} />
+                <Pair label={t('Phone', 'Teléfono')} value={formatPhone(property.contactInfo.phone)} />
               )}
               {property.contactInfo?.whatsapp && (
-                <Pair label={t('WhatsApp', 'WhatsApp')} value={property.contactInfo.whatsapp} />
+                <Pair label={t('WhatsApp', 'WhatsApp')} value={formatPhone(property.contactInfo.whatsapp)} />
               )}
               {/* Sanity Studio deep link — opens the property document in
                   the embedded Studio. URL format mirrors structureTool's

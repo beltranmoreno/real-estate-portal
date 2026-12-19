@@ -9,6 +9,8 @@ import { tFor } from '@/lib/i18n'
 import { rateRowsToPayload, rateRowsTotal, type RateRow } from '@/lib/bookingRates'
 import { NightlyRatesInput } from '@/components/admin/NightlyRatesInput'
 import { DateInput } from '@/components/admin/DateInput'
+import { PhoneField } from '@/components/ui/PhoneField'
+import { formatPhone, samePhone } from '@/lib/phone'
 import { AddressFields, EMPTY_ADDRESS, type AddressValues } from '@/components/admin/AddressFields'
 
 interface Guest {
@@ -42,8 +44,7 @@ const inputClass =
   'w-full rounded-sm border border-stone-300 px-3 py-2.5 text-sm font-light focus:outline-none focus:ring-2 focus:ring-stone-800'
 
 const guestName = (g: Guest) => [g.firstName, g.lastName].filter(Boolean).join(' ') || g.email || g.phone || '—'
-const guestContact = (g: Guest) => [g.email, g.phone].filter(Boolean).join(' · ')
-const digits = (s: string) => s.replace(/\D/g, '')
+const guestContact = (g: Guest) => [g.email, formatPhone(g.phone)].filter(Boolean).join(' · ')
 
 export function CreateBookingForm({ properties, guests, locale = 'en' }: Props) {
   const t = tFor(locale)
@@ -91,13 +92,12 @@ export function CreateBookingForm({ properties, guests, locale = 'en' }: Props) 
 
   // A new guest whose email or phone already belongs to someone on the list.
   const typedEmail = form.email.trim().toLowerCase()
-  const typedPhone = digits(form.phone)
   const matchedGuest =
     guestMode === 'new'
       ? (guests.find(
           (g) =>
             (typedEmail && g.email?.toLowerCase() === typedEmail) ||
-            (typedPhone.length >= 7 && g.phone && digits(g.phone) === typedPhone)
+            samePhone(g.phone, form.phone)
         ) ?? null)
       : null
 
@@ -307,7 +307,7 @@ export function CreateBookingForm({ properties, guests, locale = 'en' }: Props) 
                 <Input type="email" value={form.email} onChange={set('email')} placeholder="guest@email.com" />
               </Field>
               <Field label={t('Phone / WhatsApp', 'Teléfono / WhatsApp')}>
-                <Input type="tel" value={form.phone} onChange={set('phone')} placeholder="+1 …" />
+                <PhoneField value={form.phone} onChange={set('phone')} className={inputClass.replace('focus:outline-none focus:ring-2 focus:ring-stone-800', 'focus-within:ring-2 focus-within:ring-stone-800')} />
               </Field>
             </div>
             <p className="-mt-2 text-xs text-stone-500 font-light">

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizePhone } from '@/lib/phone'
 
 /**
  * A booking's primary guest as an admin enters it: email, phone or both
@@ -35,7 +36,7 @@ export function guestDetailsToData(g: GuestDetails) {
     firstName: v(g.firstName),
     lastName: v(g.lastName),
     email: v(g.email),
-    phone: v(g.phone),
+    phone: normalizePhone(g.phone) || null,
     nationality: v(g.nationality),
     addressLine1: v(g.addressLine1),
     addressLine2: v(g.addressLine2),

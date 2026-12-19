@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { requireCurrentUser } from '@/lib/auth/getCurrentUser'
+import { normalizePhone } from '@/lib/phone'
 
 /**
  * PATCH /api/portal/me/profile
@@ -35,7 +36,7 @@ export async function PATCH(req: Request) {
     data: {
       firstName: payload.firstName || null,
       lastName: payload.lastName || null,
-      phone: payload.phone || null,
+      phone: normalizePhone(payload.phone) || null,
     },
   })
 

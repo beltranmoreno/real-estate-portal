@@ -33,6 +33,7 @@ import { PortalFooter } from '@/components/portal/PortalFooter'
 import Link from 'next/link'
 import { ConciergeSection, type SerializedServiceRequest } from './ConciergeSection'
 import { StaySectionNav, type StaySectionLink } from '@/components/portal/StaySectionNav'
+import { telHref, whatsappDigits } from '@/lib/phone'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -811,7 +812,7 @@ export default async function StayDetailPage({ params }: PageProps) {
                     <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm">
                       {property.agent.phone && (
                         <a
-                          href={`tel:${property.agent.phone}`}
+                          href={telHref(property.agent.phone)}
                           className="text-body-strong hover:text-ink underline underline-offset-4"
                         >
                           {t('Call', 'Llamar')}
@@ -819,7 +820,7 @@ export default async function StayDetailPage({ params }: PageProps) {
                       )}
                       {property.agent.whatsapp && (
                         <a
-                          href={`https://wa.me/${property.agent.whatsapp.replace(/[^0-9]/g, '')}`}
+                          href={`https://wa.me/${whatsappDigits(property.agent.whatsapp)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-body-strong hover:text-ink underline underline-offset-4"

@@ -9,9 +9,11 @@ import { getPropertyOptions } from '@/lib/portal/properties'
 import { urlFor } from '@/sanity/lib/image'
 import { dbDateKey, formatDateKey, nightsBetween } from '@/lib/dates'
 import { budgetLabel, whatsappLink } from '@/lib/inquiry'
+import { DeleteInquiryButton } from './DeleteInquiryButton'
 import { collectionUrl, getCollectionPropertyIds, getInquiryProperties, propertyTitle, studioEditUrl } from '@/lib/inquiries'
 import { inquirySourceLabel } from '../labels'
 import { CollectionPanel, HousesEditor, NotesEditor, StatusSelect } from './InquiryPanels'
+import { formatPhone, normalizePhone } from '@/lib/phone'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -65,6 +67,7 @@ export default async function InquiryDetailPage({ params }: PageProps) {
           >
             {t('Edit', 'Editar')}
           </Link>
+          <DeleteInquiryButton id={inquiry.id} name={inquiry.name} locale={locale} />
           <StatusSelect id={inquiry.id} status={inquiry.status} locale={locale} />
         </div>
       </div>
@@ -79,8 +82,8 @@ export default async function InquiryDetailPage({ params }: PageProps) {
               <Pair
                 label="WhatsApp"
                 value={
-                  <a href={whatsappLink('', inquiry.whatsapp)} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                    {inquiry.whatsapp}
+                  <a href={whatsappLink('', normalizePhone(inquiry.whatsapp))} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {formatPhone(inquiry.whatsapp)}
                   </a>
                 }
               />

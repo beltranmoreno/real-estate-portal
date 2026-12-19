@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { keyToDbDate } from '@/lib/dates'
+import { normalizePhone } from '@/lib/phone'
 
 /**
  * The inquiry fields an admin fills in (log form, edit form). Shared by
@@ -52,7 +53,7 @@ export function inquiryFieldsToData(data: Omit<InquiryFields, 'propertyIds' | 'p
   return {
     name: data.name,
     email: data.email || null,
-    whatsapp: data.whatsapp || null,
+    whatsapp: normalizePhone(data.whatsapp) || null,
     nationality: data.nationality || null,
     channel: data.channel || null,
     locale: data.locale,

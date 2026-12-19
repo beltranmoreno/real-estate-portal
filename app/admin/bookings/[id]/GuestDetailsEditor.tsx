@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { tFor } from '@/lib/i18n'
 import { AddressFields, hasAddress, type AddressValues } from '@/components/admin/AddressFields'
+import { PhoneField } from '@/components/ui/PhoneField'
 
 export interface GuestDetailsValues extends AddressValues {
   firstName: string
@@ -109,7 +110,11 @@ export function GuestDetailsEditor({
         </label>
         <label className={label}>
           <span className={labelText}>{t('Phone / WhatsApp', 'Teléfono / WhatsApp')}</span>
-          <input type="tel" value={form.phone} onChange={set('phone')} className={inputClass} />
+          <PhoneField
+            value={form.phone}
+            onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
+            className={inputClass.replace('focus:outline-none focus:ring-2 focus:ring-stone-800', 'focus-within:ring-2 focus-within:ring-stone-800')}
+          />
         </label>
         <label className={label}>
           <span className={labelText}>{t('Nationality', 'Nacionalidad')}</span>

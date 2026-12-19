@@ -7,6 +7,7 @@ import { tFor } from '@/lib/i18n'
 import { DateInput } from '@/components/admin/DateInput'
 import { PropertyMultiPicker } from './PropertyMultiPicker'
 import { MANUAL_CHANNELS } from './labels'
+import { PhoneField } from '@/components/ui/PhoneField'
 
 export interface InquiryFormValues {
   name: string
@@ -118,7 +119,11 @@ export function InquiryForm({ properties, inquiryId, initial = EMPTY_INQUIRY, lo
             <input type="email" value={form.email} onChange={set('email')} className={inputClass} />
           </Field>
           <Field label="WhatsApp">
-            <input type="tel" value={form.whatsapp} onChange={set('whatsapp')} placeholder="+1 …" className={inputClass} />
+            <PhoneField
+              value={form.whatsapp}
+              onChange={(v) => setForm((f) => ({ ...f, whatsapp: v }))}
+              className={inputClass.replace('focus:outline-none focus:ring-2 focus:ring-stone-800', 'focus-within:ring-2 focus-within:ring-stone-800')}
+            />
           </Field>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

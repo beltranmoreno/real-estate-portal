@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth/requireRole'
 import { formatDateKey, dbDateKey } from '@/lib/dates'
 import { INQUIRY_STATUSES, inquirySourceLabel, inquiryStatusLabel } from './labels'
 import { InquiryRowActions } from './InquiryRowActions'
+import { formatPhone } from '@/lib/phone'
 
 interface PageProps {
   searchParams: Promise<{ status?: string; page?: string }>
@@ -90,7 +91,7 @@ export default async function InquiriesListPage({ searchParams }: PageProps) {
                       {q.status === 'NEW' && <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 mr-2 align-middle" />}
                       {q.name}
                       <br />
-                      <span className="text-xs text-stone-500 font-light">{[q.email, q.whatsapp].filter(Boolean).join(' · ')}</span>
+                      <span className="text-xs text-stone-500 font-light">{[q.email, formatPhone(q.whatsapp)].filter(Boolean).join(' · ')}</span>
                     </Link>
                   </Td>
                   <Td>

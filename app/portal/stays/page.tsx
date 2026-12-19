@@ -15,6 +15,7 @@ import { PortalHeader } from '@/components/portal/PortalHeader'
 import { PortalFooter } from '@/components/portal/PortalFooter'
 import { ProfileCompletionBanner } from '@/components/portal/ProfileCompletionBanner'
 import { PortalLocaleSwitcher } from '@/components/portal/PortalLocaleSwitcher'
+import { formatPhone, telHref, whatsappDigits } from '@/lib/phone'
 
 export const metadata = {
   title: 'Your Stays · Leticia Coudray Real Estate',
@@ -153,7 +154,7 @@ export default async function StaysIndexPage() {
                 const photo = a.photo?.asset
                   ? urlFor(a.photo).width(128).height(128).fit('crop').url()
                   : null
-                const wa = a.whatsapp?.replace(/[^\d]/g, '')
+                const wa = whatsappDigits(a.whatsapp)
                 return (
                   <div
                     key={a._id}
@@ -189,11 +190,11 @@ export default async function StaysIndexPage() {
                         )}
                         {a.phone && (
                           <a
-                            href={`tel:${a.phone}`}
+                            href={telHref(a.phone)}
                             className="inline-flex items-center gap-1.5 text-body-strong hover:text-ink"
                           >
                             <Phone className="w-3.5 h-3.5 shrink-0 text-muted-2" />
-                            {a.phone}
+                            {formatPhone(a.phone)}
                           </a>
                         )}
                         {wa && (

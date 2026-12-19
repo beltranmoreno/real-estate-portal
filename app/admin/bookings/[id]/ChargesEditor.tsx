@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { tFor } from '@/lib/i18n'
+import { DateInput } from '@/components/admin/DateInput'
 
 export interface AdminChargeRow {
   id: string
@@ -159,7 +160,7 @@ export function ChargesEditor({
             </label>
             <label className="block">
               <span className={label}>{t('Date', 'Fecha')}</span>
-              <input type="date" className={input} value={form.incurredOn} onChange={set('incurredOn')} />
+              <DateInput value={form.incurredOn} onChange={(v) => setForm((f) => ({ ...f, incurredOn: v }))} />
             </label>
           </div>
           <label className="block">

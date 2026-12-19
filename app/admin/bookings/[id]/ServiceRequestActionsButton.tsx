@@ -9,6 +9,7 @@ import { formatTime } from '@/lib/formatTime'
 import { tFor } from '@/lib/i18n'
 import type { RestaurantOption } from '@/lib/portal/restaurants.types'
 import type { AttractionOption } from '@/lib/portal/attractions.types'
+import { DateInput } from '@/components/admin/DateInput'
 
 interface HistoryEntry {
   label: string
@@ -379,12 +380,7 @@ function ActionsModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label={t('Date', 'Fecha')}>
-                <input
-                  type="date"
-                  value={preferredDate}
-                  onChange={(e) => setPreferredDate(e.target.value)}
-                  className="w-full rounded-sm border border-stone-300 px-3 py-2 text-sm font-light focus:outline-none focus:ring-2 focus:ring-stone-800"
-                />
+                <DateInput value={preferredDate} onChange={setPreferredDate} />
               </Field>
               <Field label={t('Time', 'Hora')}>
                 <input
@@ -408,13 +404,7 @@ function ActionsModal({
               </Field>
               {showEndDate ? (
                 <Field label={t('End date (multi-day)', 'Fecha de fin (varios días)')}>
-                  <input
-                    type="date"
-                    value={endDate}
-                    min={preferredDate || undefined}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full rounded-sm border border-stone-300 px-3 py-2 text-sm font-light focus:outline-none focus:ring-2 focus:ring-stone-800"
-                  />
+                  <DateInput value={endDate} min={preferredDate || undefined} onChange={setEndDate} />
                 </Field>
               ) : (
                 <div className="flex items-end">

@@ -2,8 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import PhoneInput from 'react-phone-number-input'
-import 'react-phone-number-input/style.css'
+import { PhoneField } from '@/components/ui/PhoneField'
 import { cn } from '@/lib/utils'
 import { fieldClass, fieldLabelClass } from '@/components/ui/field'
 
@@ -101,19 +100,13 @@ export function ProfileForm({
         <span className={fieldLabelClass}>
           {t('Phone (optional)', 'Teléfono (opcional)')}
         </span>
-        <PhoneInput
-          international
-          defaultCountry="DO"
-          value={phone || undefined}
+        <PhoneField
+          value={phone}
           onChange={(v) => {
-            setPhone(v ?? '')
+            setPhone(v)
             setSaved(false)
           }}
           className={cn(fieldClass, 'focus-within:border-ink')}
-          numberInputProps={{
-            className:
-              'w-full text-sm font-light bg-transparent focus:outline-none',
-          }}
         />
       </label>
 

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { Search, X } from 'lucide-react'
 import { MOVEMENT_TYPES, RANGES, type MovementType, type RangeKey } from '@/lib/admin/moneyLedger'
 import { movementLabel } from './labels'
+import { DateInput } from '@/components/admin/DateInput'
 
 type Params = { range: string; from: string; to: string; guest: string; booking: string; type: string }
 
@@ -102,23 +103,11 @@ export function MoneyFilters({
         >
           <label className="block min-w-0">
             <span className="block text-[11px] uppercase tracking-[0.15em] text-stone-500 mb-1">{t('From', 'Desde')}</span>
-            <input
-              type="date"
-              value={from}
-              max={to || undefined}
-              onChange={(e) => setFrom(e.target.value)}
-              className="w-full min-w-0 border border-stone-300 rounded-xs px-2 py-2 text-sm font-light bg-white"
-            />
+            <DateInput value={from} max={to || undefined} onChange={setFrom} className="bg-white" />
           </label>
           <label className="block min-w-0">
             <span className="block text-[11px] uppercase tracking-[0.15em] text-stone-500 mb-1">{t('To', 'Hasta')}</span>
-            <input
-              type="date"
-              value={to}
-              min={from || undefined}
-              onChange={(e) => setTo(e.target.value)}
-              className="w-full min-w-0 border border-stone-300 rounded-xs px-2 py-2 text-sm font-light bg-white"
-            />
+            <DateInput value={to} min={from || undefined} onChange={setTo} className="bg-white" />
           </label>
           <button
             type="submit"

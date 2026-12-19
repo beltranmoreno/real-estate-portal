@@ -8,6 +8,7 @@ import { DocumentLink } from '@/components/portal/DocumentLink'
 import { UserNotesEditor } from './UserNotesEditor'
 import { UserRoleSelect } from '../UserRoleSelect'
 import { canChangeRoles } from '@/lib/auth/permissions'
+import { formatPhone } from '@/lib/phone'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -162,7 +163,7 @@ export default async function UserDetailPage({ params }: PageProps) {
         <aside className="space-y-6">
           <Section title={t('Contact', 'Contacto')}>
             <Pair label={t('Email', 'Correo')} value={user.email ?? '—'} />
-            {user.phone && <Pair label={t('Phone', 'Teléfono')} value={user.phone} />}
+            {user.phone && <Pair label={t('Phone', 'Teléfono')} value={formatPhone(user.phone)} />}
             {user.locale && (
               <Pair
                 label={t('Email language', 'Idioma del correo')}

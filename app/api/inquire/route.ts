@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db'
 import { keyToDbDate } from '@/lib/dates'
 import { BUDGET_KEYS } from '@/lib/inquiry'
 import { getInquiryProperties, newInquiryReference, notifyNewInquiry, propertyTitle, sendInquiryConfirmation } from '@/lib/inquiries'
+import { normalizePhone } from '@/lib/phone'
 
 /**
  * POST /api/inquire — public, no account needed.
@@ -71,7 +72,7 @@ export async function POST(request: NextRequest) {
       source: data.source,
       name: data.name,
       email: data.email || null,
-      whatsapp: data.whatsapp || null,
+      whatsapp: normalizePhone(data.whatsapp) || null,
       locale: data.locale,
       checkIn: hasDates ? keyToDbDate(data.checkIn!) : null,
       checkOut: hasDates ? keyToDbDate(data.checkOut!) : null,
