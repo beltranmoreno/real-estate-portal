@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Pagination, Thumbs, FreeMode, Mousewheel } from 'swiper/modules'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { X, Maximize2, Grid3x3, ArrowLeftRight, MapPin } from 'lucide-react'
 import { urlFor, fullImageUrl } from '@/sanity/lib/image'
@@ -58,7 +59,20 @@ const PropertyGallery = React.forwardRef<PropertyGalleryHandle, PropertyGalleryP
   const [currentSlide, setCurrentSlide] = useState(0)
   // The lightbox opens on the grid; clicking a photo there opens the slider.
   const [viewMode, setViewMode] = useState<'slider' | 'grid'>('grid')
-  const [heroIndex, setHeroIndex] = useState(0)
+  // Hero slide state. `dir` is how the change was made: 0 = cross-fade
+  // (timer, dots), 1 = swiped to the next photo (new one enters from the
+  // right), -1 = swiped to the previous one (enters from the left).
+  const [hero, setHero] = useState<{ index: number; prev: number; dir: -1 | 0 | 1 }>({
+    index: 0,
+    prev: -1,
+    dir: 0,
+  })
+  const reduceMotion = useReducedMotion()
+  const heroTouch = React.useRef<{ x: number; y: number } | null>(null)
+  const heroSwipedAt = React.useRef(0)
+  const lightboxSwiper = React.useRef<SwiperType | null>(null)
+  const thumbStrip = React.useRef<HTMLDivElement | null>(null)
+  const thumbStripFresh = React.useRef(true)
 
   const openAt = (i: number, mode: 'slider' | 'grid' = 'slider') => {
     setCurrentSlide(i)
@@ -95,11 +109,91 @@ const PropertyGallery = React.forwardRef<PropertyGalleryHandle, PropertyGalleryP
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        setHeroIndex((i) => (i + 1) % heroImages.length)
+        setHero((h) => ({ index: (h.index + 1) % heroImages.length, prev: h.index, dir: 0 }))
       }
     }, 6000)
     return () => window.clearInterval(id)
-  }, [mosaic, heroImages.length, isLightboxOpen])
+    // hero.index: restart the clock whenever the photo changes, so a swipe
+    // isn't followed by an immediate auto-advance.
+  }, [mosaic, heroImages.length, isLightboxOpen, hero.index])
+
+  const goHero = (index: number, dir: -1 | 0 | 1) =>
+    setHero((h) => (index === h.index ? h : { index, prev: h.index, dir }))
+
+  // Touch swipe on the hero. The section is `touch-pan-y`, so vertical drags
+  // still scroll the page and only horizontal ones reach us.
+  const onHeroTouchStart = (e: React.TouchEvent) => {
+    heroTouch.current =
+      e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
+  }
+  const onHeroTouchEnd = (e: React.TouchEvent) => {
+    const start = heroTouch.current
+    heroTouch.current = null
+    if (!start || heroImages.length < 2) return
+    const dx = e.changedTouches[0].clientX - start.x
+    const dy = e.changedTouches[0].clientY - start.y
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return
+    const dir = dx < 0 ? 1 : -1
+    heroSwipedAt.current = Date.now()
+    setHero((h) => ({
+      index: (h.index + dir + heroImages.length) % heroImages.length,
+      prev: h.index,
+      dir,
+    }))
+  }
+  // A swipe must not also count as a tap that opens the lightbox.
+  const openGridFromHero = () => {
+    if (Date.now() - heroSwipedAt.current < 500) return
+    openGrid()
+  }
+
+  const heroSlide = { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }
+  const heroFade = { duration: 1.5, ease: 'easeInOut' as const }
+  const heroMotion = (i: number) => {
+    const instant = { duration: 0 }
+    const dir = reduceMotion ? 0 : hero.dir
+    if (i === hero.index) {
+      return dir !== 0
+        ? {
+            animate: { x: [`${dir * 100}%`, '0%'], opacity: 1 },
+            transition: { x: heroSlide, opacity: instant },
+          }
+        : {
+            animate: { x: '0%', opacity: 1 },
+            transition: { x: instant, opacity: reduceMotion ? instant : heroFade },
+          }
+    }
+    if (i === hero.prev) {
+      return dir !== 0
+        ? {
+            // Slides out fully visible, then drops to 0 so it can't show
+            // through a later cross-fade.
+            animate: { x: ['0%', `${-dir * 100}%`], opacity: [1, 1, 0] },
+            transition: { x: heroSlide, opacity: { duration: heroSlide.duration, times: [0, 0.99, 1] } },
+          }
+        : {
+            animate: { x: '0%', opacity: 0 },
+            transition: { x: instant, opacity: reduceMotion ? instant : heroFade },
+          }
+    }
+    return { animate: { x: '0%', opacity: 0 }, transition: instant }
+  }
+
+  // Keep the active lightbox thumbnail centred in its strip.
+  React.useEffect(() => {
+    const strip = thumbStrip.current
+    if (!isLightboxOpen || viewMode !== 'slider' || !strip) {
+      thumbStripFresh.current = true
+      return
+    }
+    const thumb = strip.children[currentSlide] as HTMLElement | undefined
+    if (!thumb) return
+    strip.scrollTo({
+      left: thumb.offsetLeft + thumb.offsetWidth / 2 - strip.clientWidth / 2,
+      behavior: thumbStripFresh.current || reduceMotion ? 'auto' : 'smooth',
+    })
+    thumbStripFresh.current = false
+  }, [isLightboxOpen, viewMode, currentSlide, reduceMotion])
 
   // Imperative open — used by the categorized "Property Photos" grid, which
   // lives outside this component. Match by _key first, then asset ref.
@@ -140,26 +234,35 @@ const PropertyGallery = React.forwardRef<PropertyGalleryHandle, PropertyGalleryP
           first five photos, villa name + "See all photographs" centred at
           the bottom. */}
       {mosaic && (
-        <section {...navOverlayProps} className="relative w-full h-[72vh] md:h-[88vh] min-h-[460px] max-h-[960px] overflow-hidden bg-ink">
+        <section
+          {...navOverlayProps}
+          onTouchStart={onHeroTouchStart}
+          onTouchEnd={onHeroTouchEnd}
+          className="relative w-full h-[72vh] md:h-[88vh] min-h-[460px] max-h-[960px] overflow-hidden bg-ink touch-pan-y"
+        >
           <button
             type="button"
-            onClick={openGrid}
+            onClick={openGridFromHero}
             className="absolute inset-0 block w-full h-full cursor-zoom-in"
             aria-label={photoCountLabel}
           >
             {heroImages.map((img, i) => (
-              <Image
+              <motion.span
                 key={img._key || img.asset?._ref || i}
-                src={fullImageUrl(img)}
-                alt={i === heroIndex ? alt : ''}
-                fill
-                priority={i === 0}
-                sizes="100vw"
-                className={cn(
-                  'object-cover transition-opacity duration-[1500ms] ease-in-out',
-                  i === heroIndex ? 'opacity-100' : 'opacity-0'
-                )}
-              />
+                className="absolute inset-0 block"
+                initial={false}
+                {...heroMotion(i)}
+              >
+                <Image
+                  src={fullImageUrl(img)}
+                  alt={i === hero.index ? alt : ''}
+                  fill
+                  priority={i === 0}
+                  sizes="100vw"
+                  className="object-cover"
+                  draggable={false}
+                />
+              </motion.span>
             ))}
             {/* Top scrim keeps the clear navbar readable on bright photos. */}
             <span className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/45 to-transparent" />
@@ -194,12 +297,12 @@ const PropertyGallery = React.forwardRef<PropertyGalleryHandle, PropertyGalleryP
                     key={i}
                     type="button"
                     role="tab"
-                    aria-selected={i === heroIndex}
+                    aria-selected={i === hero.index}
                     aria-label={`${i + 1} / ${heroImages.length}`}
-                    onClick={() => setHeroIndex(i)}
+                    onClick={() => goHero(i, 0)}
                     className={cn(
                       'h-[3px] rounded-full transition-all duration-500',
-                      i === heroIndex ? 'w-8 bg-white' : 'w-4 bg-white/50 hover:bg-white/80'
+                      i === hero.index ? 'w-8 bg-white' : 'w-4 bg-white/50 hover:bg-white/80'
                     )}
                   />
                 ))}
@@ -395,23 +498,22 @@ const PropertyGallery = React.forwardRef<PropertyGalleryHandle, PropertyGalleryP
 
             {/* Slider View */}
             {viewMode === 'slider' && (
-              <div className="w-full h-full pt-[73px]">
+              <div className="flex flex-col w-full h-full pt-[73px]">
                 <Swiper
-                  modules={[Navigation, Pagination, Mousewheel]}
+                  modules={[Navigation, Mousewheel]}
                   spaceBetween={10}
                   navigation={{
                     nextEl: '.lightbox-button-next',
                     prevEl: '.lightbox-button-prev',
                   }}
-                  pagination={{
-                    clickable: true,
-                    el: '.lightbox-pagination',
-                  }}
                   initialSlide={currentSlide}
                   loop={true}
                   mousewheel={{ forceToAxis: true, releaseOnEdges: true }}
-                  onSlideChange={(swiper) => setCurrentSlide(swiper.activeIndex)}
-                  className="w-full h-full"
+                  onSwiper={(swiper) => {
+                    lightboxSwiper.current = swiper
+                  }}
+                  onSlideChange={(swiper) => setCurrentSlide(swiper.realIndex)}
+                  className="w-full flex-1 min-h-0"
                 >
                   {allImages.map((image, index) => (
                     <SwiperSlide key={index}>
@@ -429,7 +531,7 @@ const PropertyGallery = React.forwardRef<PropertyGalleryHandle, PropertyGalleryP
 
                         {/* Image Caption - Always Visible */}
                         {(image.caption || image.alt || image.category) && (
-                          <div className="w-full px-8 py-3 pb-12 flex-shrink-0">
+                          <div className="w-full px-8 py-1 flex-shrink-0">
                             <div className="p-3 text-center max-w-4xl mx-auto">
                               {(image.caption || image.alt) && (
                                 <p className="text-body-strong text-sm font-light leading-relaxed">
@@ -465,8 +567,46 @@ const PropertyGallery = React.forwardRef<PropertyGalleryHandle, PropertyGalleryP
                   </>
                 )}
 
-                {/* Lightbox Pagination */}
-                <div className="lightbox-pagination absolute bottom-8 left-1/2 -translate-x-1/2 z-[105]"></div>
+                {/* Thumbnail strip — the active photo stays centred and the
+                    row fades out towards both edges, so it reads the same
+                    with 6 photos or 60. */}
+                {allImages.length > 1 && (
+                  <div
+                    ref={thumbStrip}
+                    className="relative flex flex-shrink-0 gap-1.5 overflow-x-auto px-[50%] pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    style={{
+                      maskImage:
+                        'linear-gradient(to right, transparent, #000 22%, #000 78%, transparent)',
+                      WebkitMaskImage:
+                        'linear-gradient(to right, transparent, #000 22%, #000 78%, transparent)',
+                    }}
+                  >
+                    {allImages.map((image, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        onClick={() => lightboxSwiper.current?.slideToLoop(index)}
+                        aria-label={`${index + 1} / ${allImages.length}`}
+                        aria-current={index === currentSlide}
+                        className={cn(
+                          'relative h-11 w-14 md:h-14 md:w-[76px] flex-shrink-0 overflow-hidden bg-sand transition-opacity duration-300',
+                          index === currentSlide
+                            ? 'opacity-100 outline outline-1 outline-offset-1 outline-ink'
+                            : 'opacity-45 hover:opacity-80'
+                        )}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={urlFor(image).width(152).height(112).fit('crop').auto('format').url()}
+                          alt=""
+                          loading="lazy"
+                          draggable={false}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -542,13 +682,6 @@ const PropertyGallery = React.forwardRef<PropertyGalleryHandle, PropertyGalleryP
         }
         .swiper-pagination-custom .swiper-pagination-bullet-active {
           background: white;
-        }
-        .lightbox-pagination .swiper-pagination-bullet {
-          background: rgba(28, 25, 23, 0.25);
-          opacity: 1;
-        }
-        .lightbox-pagination .swiper-pagination-bullet-active {
-          background: #1c1917;
         }
       `}</style>
     </>

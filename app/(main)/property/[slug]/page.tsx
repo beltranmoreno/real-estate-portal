@@ -26,7 +26,6 @@ const getProperty = cache(async function getProperty(slug: string) {
     description_en,
     shortDescription_es,
     shortDescription_en,
-    propertyCode,
     propertyType,
     themes,
     isFeatured,
@@ -339,7 +338,6 @@ function buildPropertyJsonLd(property: any, slug: string) {
       property.shortDescription_es,
     url,
     image: images.length > 0 ? images : undefined,
-    identifier: property.propertyCode,
     numberOfRooms: amenities.bedrooms,
     occupancy: amenities.maxGuests
       ? {

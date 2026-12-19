@@ -42,7 +42,6 @@ export async function GET(request: NextRequest) {
         title_en,
         shortDescription_es,
         shortDescription_en,
-        propertyCode,
         propertyType,
         themes,
         mainImage,

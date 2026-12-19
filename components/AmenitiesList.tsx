@@ -61,6 +61,8 @@ interface AmenitiesListProps {
     }>
     hasGolfCart?: boolean
     hasGolfCartAdditionalCost?: boolean
+    /** How many carts the villa has (0 / unset is treated as one). */
+    numberOfGolfCarts?: number | null
     /** '4' or '6' (passenger capacity of the included cart). */
     golfCartCapacity?: '4' | '6' | null
     hasGenerator?: boolean
@@ -304,11 +306,17 @@ export default function AmenitiesList({ amenities, className = "", afterKeyFacts
                   const isGolfCart =
                     item.key === 'hasGolfCart' || item.key === 'hasGolfCartAdditionalCost'
                   const cartCapacity = isGolfCart ? amenities.golfCartCapacity : null
+                  // More than one cart: "2 Golf Carts · 6-seater".
+                  const cartCount = isGolfCart ? Math.floor(Number(amenities.numberOfGolfCarts) || 0) : 0
+                  const label =
+                    cartCount > 1
+                      ? `${cartCount} ${t({ en: 'Golf Carts', es: 'Carritos de Golf' })}`
+                      : item.label
                   return (
                     <div key={itemIndex} className="flex items-center gap-3 py-2 text-[15px] font-light text-body-strong">
                       <item.icon aria-hidden="true" strokeWidth={1.5} className="w-4 h-4 shrink-0 text-brand" />
                       <span>
-                        {item.label}
+                        {label}
                         {cartCapacity && (
                           <span className="text-muted-2 ml-1.5">
                             · {t({

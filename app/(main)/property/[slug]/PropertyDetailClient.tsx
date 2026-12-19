@@ -398,7 +398,10 @@ export default function PropertyDetailClient({ property, similar = [] }: Propert
   }
 
   const handleWhatsApp = () => {
-    const message = `Hello! I'm interested in ${title}. Property Code: ${property.propertyCode}${selectedDates.checkIn ? `\nDates: ${selectedDates.checkIn} to ${selectedDates.checkOut}` : ''
+    // The internal property code (e.g. "N14") is never sent to the client:
+    // it gives away the villa's sector. The page link identifies the villa.
+    const pageUrl = `${window.location.origin}${window.location.pathname}`
+    const message = `Hello! I'm interested in ${title}.\n${pageUrl}${selectedDates.checkIn ? `\nDates: ${selectedDates.checkIn} to ${selectedDates.checkOut}` : ''
       }${selectedDates.guests ? `\nGuests: ${selectedDates.guests}` : ''}`
 
     // Contact routes to the assigned agent, or Leticia by default — the
